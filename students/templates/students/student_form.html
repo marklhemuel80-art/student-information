@@ -1,0 +1,27 @@
+{% extends 'students/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="sis-card p-4 mx-auto" style="max-width: 640px;">
+    <h2 class="h4 mb-3">{{ title }}</h2>
+    <form method="POST" novalidate>
+        {% csrf_token %}
+        {{ form|crispy }}
+        <datalist id="course-options">
+            <option value="BSIT">
+            <option value="BSCS">
+            <option value="BSIS">
+            <option value="BSED">
+            <option value="BSBA">
+        </datalist>
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg"></i> Save Student
+            </button>
+            <a href="{% url 'students:list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

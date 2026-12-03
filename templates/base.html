@@ -1,0 +1,187 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Information{% endblock %} · Student Information System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sis-primary: #1e3a8a;
+            --sis-accent: #2563eb;
+            --sis-bg: #f1f5f9;
+        }
+        body {
+            background-color: var(--sis-bg);
+            color: #1e293b;
+        }
+        .sis-navbar {
+            background: linear-gradient(135deg, var(--sis-primary) 0%, var(--sis-accent) 100%);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+        }
+        .sis-navbar .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+        .sis-navbar .nav-link {
+            color: rgba(255, 255, 255, 0.86);
+            font-weight: 500;
+            border-radius: 0.45rem;
+            padding: 0.45rem 0.85rem;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+        .sis-navbar .nav-link:hover,
+        .sis-navbar .nav-link.active {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.18);
+        }
+        .btn {
+            font-weight: 500;
+            border-radius: 0.45rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+        }
+        .btn-primary {
+            background-color: var(--sis-accent);
+            border-color: var(--sis-accent);
+        }
+        .btn-primary:hover {
+            background-color: var(--sis-primary);
+            border-color: var(--sis-primary);
+        }
+        .btn-action-group {
+            display: inline-flex;
+            gap: 0.35rem;
+            flex-wrap: nowrap;
+        }
+        .btn-action-group .btn {
+            padding: 0.25rem 0.6rem;
+            font-size: 0.82rem;
+        }
+        .sis-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+        .table thead th {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+        }
+        .sis-footer {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            border-top: 3px solid var(--sis-accent);
+        }
+        .sis-footer a {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+        .sis-footer a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark sis-navbar py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'students:list' %}">
+                <i class="bi bi-mortarboard-fill fs-4"></i>
+                <span>Student Information System</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                {% if user.is_authenticated %}
+                {% with app=request.resolver_match.app_name %}
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 ms-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link {% if app == 'students' %}active{% endif %}" href="{% url 'students:list' %}">
+                            <i class="bi bi-people"></i> Students
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if app == 'teachers' %}active{% endif %}" href="{% url 'teachers:list' %}">
+                            <i class="bi bi-person-badge"></i> Teachers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if app == 'subjects' %}active{% endif %}" href="{% url 'subjects:list' %}">
+                            <i class="bi bi-book"></i> Subjects
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if app == 'enrollment' %}active{% endif %}" href="{% url 'enrollment:list' %}">
+                            <i class="bi bi-card-checklist"></i> Enrollments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if app == 'grades' %}active{% endif %}" href="{% url 'grades:list' %}">
+                            <i class="bi bi-award"></i> Grades
+                        </a>
+                    </li>
+                </ul>
+                {% endwith %}
+                <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
+                    <span class="badge bg-light text-dark px-2 py-1">
+                        <i class="bi bi-person-circle text-primary"></i> {{ user.username }}
+                    </span>
+                    <form method="POST" action="{% url 'accounts:logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container my-4 flex-grow-1">
+    {% include 'partials/messages.html' %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="sis-footer py-3 mt-auto">
+    <div class="container">
+        <div class="row align-items-center gy-2 small">
+            <div class="col-md-6 text-center text-md-start">
+                <strong class="text-white"><i class="bi bi-mortarboard"></i> Student Information System</strong>
+                <span class="text-secondary ms-2">&copy; {% now "Y" %} All rights reserved.</span>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'students:list' %}" class="me-3">Students</a>
+                    <a href="{% url 'teachers:list' %}" class="me-3">Teachers</a>
+                    <a href="{% url 'subjects:list' %}" class="me-3">Subjects</a>
+                    <a href="{% url 'enrollment:list' %}" class="me-3">Enrollments</a>
+                    <a href="{% url 'grades:list' %}">Grades</a>
+                {% else %}
+                    <span class="text-secondary">Academic Records &bull; Enrollment &bull; Grading Portal</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

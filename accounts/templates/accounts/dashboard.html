@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+    <p class="text-muted mb-0">{{ user_role_label }} dashboard</p>
+</div>
+
+{% if not user_role %}
+    <div class="alert alert-warning">Your account doesn't have a role yet. Please ask an administrator to assign one.</div>
+{% elif not linked %}
+    <div class="alert alert-warning">
+        Your account isn't linked to a {% if is_teacher %}teacher{% else %}student{% endif %} record yet,
+        so there's nothing to show. Please ask an administrator to link it.
+    </div>
+{% else %}
+    <div class="row g-3 mb-4">
+        {% for label, value, url, icon in cards %}
+        <div class="col-12 col-md-6 col-xl-3">
+            <a class="card h-100 shadow-sm text-decoration-none text-body" href="{% url url %}">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon rounded-3 bg-primary-subtle d-flex align-items-center justify-content-center">{{ icon }}</div>
+                    <div>
+                        <div class="fs-3 fw-bold lh-1">{{ value }}</div>
+                        <div class="text-muted">{{ label }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if is_admin %}
+        <h2 class="h5 mb-3">Quick actions</h2>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a class="btn btn-primary" href="{% url 'students:add' %}">+ Student</a>
+            <a class="btn btn-primary" href="{% url 'teachers:add' %}">+ Teacher</a>
+            <a class="btn btn-primary" href="{% url 'subjects:add' %}">+ Subject</a>
+            <a class="btn btn-primary" href="{% url 'enrollment:add' %}">+ Enrollment</a>
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:user_list' %}">Manage user accounts</a>
+        </div>
+
+        <h2 class="h5 mb-3">Recent enrollments</h2>
+        <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle bg-white">
+            <thead class="table-dark"><tr><th>Student</th><th>Subject</th><th>School Year</th><th>Semester</th></tr></thead>
+            <tbody>
+            {% for e in recent %}
+            <tr>
+                <td>{{ e.student }}</td><td>{{ e.subject }}</td>
+                <td>{{ e.school_year }}</td><td>{{ e.get_semester_display }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No enrollments yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+    {% elif is_teacher %}
+        <h2 class="h5 mb-3">My subjects</h2>
+        <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle bg-white">
+            <thead class="table-dark"><tr><th>Code</th><th>Subject</th><th>Units</th><th>Enrolled students</th></tr></thead>
+            <tbody>
+            {% for s in subjects %}
+            <tr><td><strong>{{ s.code }}</strong></td><td>{{ s.name }}</td><td>{{ s.units }}</td><td>{{ s.n }}</td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No subjects assigned to you yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+    {% elif is_student %}
+        <h2 class="h5 mb-3">My grades</h2>
+        <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle bg-white">
+            <thead class="table-dark"><tr><th>Subject</th><th>Term</th><th>Average</th><th>Remarks</th></tr></thead>
+            <tbody>
+            {% for g in grades %}
+            <tr>
+                <td><strong>{{ g.enrollment.subject.code }}</strong> · {{ g.enrollment.subject.name }}</td>
+                <td>{{ g.enrollment.school_year }} · {{ g.enrollment.get_semester_display }}</td>
+                <td><strong>{{ g.average|default_if_none:"—" }}</strong></td>
+                <td>{% include 'partials/remarks_badge.html' with remarks=g.remarks %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No grades yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

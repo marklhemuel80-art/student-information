@@ -1,0 +1,10 @@
+<form method="get" class="row g-2 mb-3" style="max-width: 560px;">
+    <div class="col">
+        <input type="search" name="q" value="{{ q }}" class="form-control"
+               placeholder="{{ placeholder|default:'Search…' }}">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" type="submit">Search</button>
+        {% if q %}<a class="btn btn-outline-secondary" href="?">Clear</a>{% endif %}
+    </div>
+</form>
