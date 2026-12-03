@@ -11,3 +11,13 @@ staticfiles/
 backup/
 *.zip
 *.bak
+
+.env.local
+backup/
+*.zip
+*.bak
+
+.env.local
+backup/
+*.zip
+*.bak
