@@ -21,3 +21,10 @@ backup/
 backup/
 *.zip
 *.bak
+.vercel
+.env*
+
+.env.local
+backup/
+*.zip
+*.bak
