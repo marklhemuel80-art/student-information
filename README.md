@@ -18,3 +18,5 @@ python manage.py runserver
 ```
 python manage.py test
 ```
+
+Live site: https://django-two-liart.vercel.app/accounts/login/
